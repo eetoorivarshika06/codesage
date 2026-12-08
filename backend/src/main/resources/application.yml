@@ -1,0 +1,41 @@
+# Secrets are never hard-coded. ${DB_URL} and the other names below are resolved
+# from the process environment first, then from a .env file (see DotenvEnvironmentPostProcessor).
+# A missing DB_* variable fails startup on purpose: the app cannot boot without Neon.
+
+spring:
+  application:
+    name: codesage
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      # Neon free-tier databases allow only a small number of connections.
+      maximum-pool-size: 5
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Flyway owns the schema. Hibernate only checks that entities still match it.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+server:
+  port: ${SERVER_PORT:8080}
+
+codesage:
+  github:
+    token: ${GITHUB_TOKEN:}
+    webhook-secret: ${GITHUB_WEBHOOK_SECRET:}
+  gemini:
+    api-key: ${GEMINI_API_KEY:}
+    # Swap models here. If you change the embedding model, keep embedding-dimensions
+    # equal to EmbeddingDimensions.SIZE and to the vector(N) column in Flyway.
+    chat-model: gemini-2.5-flash
+    embedding-model: gemini-embedding-001
+    embedding-dimensions: 768
